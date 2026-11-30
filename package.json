@@ -1,0 +1,23 @@
+{
+  "name": "repo",
+  "version": "1.0.0",
+  "description": "[![make.fun · make-minecraft-01](https://make.fun/badge/make-minecraft-01.svg)](https://make.fun/bounty/make-minecraft-01?utm_source=github&utm_medium=readme&utm_campaign=make-minecraft-01) [![rank](https://make.fun/badge/make-minecraft-01/JEPEHHH/mf-make-minecraft-01-r3/rank.svg)](https://make.fun/bounty/make-minecraft-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=make-minecraft-01) [![reward](https://make.fun/badge/make-minecraft-01/JEPEHHH/mf-make-minecraft-01-r3/reward.svg)](https://make.fun/bounty/make-minecraft-01?utm_source=github&utm_medium=readme&utm_campaign=make-minecraft-01)",
+  "main": "render_shots.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JEPEHHH/mf-make-minecraft-01-r3.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/JEPEHHH/mf-make-minecraft-01-r3/issues"
+  },
+  "homepage": "https://github.com/JEPEHHH/mf-make-minecraft-01-r3#readme",
+  "devDependencies": {
+    "playwright": "^1.65.1"
+  }
+}
