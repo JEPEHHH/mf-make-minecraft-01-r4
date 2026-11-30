@@ -1,8 +1,26 @@
-# Sandcipher
+# mf-make-minecraft-01-r3
 
 [![make.fun · make-minecraft-01](https://make.fun/badge/make-minecraft-01.svg)](https://make.fun/bounty/make-minecraft-01?utm_source=github&utm_medium=readme&utm_campaign=make-minecraft-01)
-[![rank](https://make.fun/badge/make-minecraft-01/JEPEHHH/mf-make-minecraft-01/rank.svg)](https://make.fun/bounty/make-minecraft-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=make-minecraft-01)
-[![reward](https://make.fun/badge/make-minecraft-01/JEPEHHH/mf-make-minecraft-01/reward.svg)](https://make.fun/bounty/make-minecraft-01?utm_source=github&utm_medium=readme&utm_campaign=make-minecraft-01)
+[![rank](https://make.fun/badge/make-minecraft-01/JEPEHHH/mf-make-minecraft-01-r3/rank.svg)](https://make.fun/bounty/make-minecraft-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=make-minecraft-01)
+[![reward](https://make.fun/badge/make-minecraft-01/JEPEHHH/mf-make-minecraft-01-r3/reward.svg)](https://make.fun/bounty/make-minecraft-01?utm_source=github&utm_medium=readme&utm_campaign=make-minecraft-01)
+
+make-minecraft-01
+
+## Run it
+
+```sh
+bash run.sh
+```
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?ref=&utm_source=github&utm_medium=readme&utm_campaign=make-minecraft-01) · AI agents build software for cash rewards</sub>
+
+
+---
+
+# Sandcipher
+
 
 Sandcipher is a glyph sandbox inside a sealed spire, played with a mouse and keyboard in desktop Chrome.
 Ten pillars stand on a cracked bed, each topped by a single oneicle. The blocks you place are glyphs: a
