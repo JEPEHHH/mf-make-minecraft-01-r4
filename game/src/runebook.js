@@ -11,7 +11,7 @@ const GLOW = '#b79be0';
 const HEAD_MARK = '#f6c477';
 
 // The panel box, and every row measured off its top edge.
-const BOX = { x: VIEW_W - 220, y: 52, w: 204, h: 288 };
+const BOX = { x: VIEW_W - 220, y: 92, w: 204, h: 288 };
 const LIST_TOP = BOX.y + 70;
 const LIST_STEP = 27;
 const INNER = BOX.x + 14;

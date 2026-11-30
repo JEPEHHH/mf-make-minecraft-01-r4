@@ -51,9 +51,10 @@ function bar(ctx, x, y, width, height, fill, part) {
   ctx.fillRect(x, y, width * Math.max(0, Math.min(1, part)), height);
 }
 
-// The tally: oneicles home, a lit square per pillar, and the bar toward the next dusk.
-function oneicles(ctx, run) {
-  plate(ctx, LEFT, 40, WIDTH, 132, BRASS);
+// The tally: oneicles home, a lit square per pillar, the bar toward the next dusk, the score, and the
+// dusk's last bite, all in one panel down the gutter.
+function status(ctx, run) {
+  plate(ctx, LEFT, 40, WIDTH, 236, BRASS);
   write(ctx, 'oneicles home', LEFT + 12, 62, 15, DIM);
 
   const home = run.goals.total - run.goals.remaining;
@@ -62,22 +63,21 @@ function oneicles(ctx, run) {
   // One square per pillar, filled from the left as the oneicles come home.
   for (let pillar = 0; pillar < run.goals.total; pillar++) {
     ctx.fillStyle = pillar < home ? HERO_COLOUR : UNLIT;
-    ctx.fillRect(LEFT + 12 + (pillar % 5) * 24, 110 + Math.floor(pillar / 5) * 20, 18, 15);
+    ctx.fillRect(LEFT + 12 + (pillar % 5) * 24, 108 + Math.floor(pillar / 5) * 20, 18, 15);
   }
 
   const untilDusk = Math.max(0, Math.min(1, run.grind / (DUSK_SECONDS + DAY_SECONDS / 2)));
-  bar(ctx, LEFT + 12, 154, WIDTH - 24, 8, untilDusk > 0.34 ? DAYLIGHT : DUSK, untilDusk);
-
-  write(ctx, untilDusk > 0.34 ? 'dusk in' : 'dusk, two heads', LEFT + 12, 176, 14, DIM);
-}
-
-// The running score, under the tally.
-function score(ctx, run) {
-  plate(ctx, LEFT, 182, WIDTH, 78, HERO_COLOUR);
-  write(ctx, 'score', LEFT + 12, 204, 15, DIM);
+  bar(ctx, LEFT + 12, 152, WIDTH - 24, 8, untilDusk > 0.34 ? DAYLIGHT : DUSK, untilDusk);
+  write(ctx, untilDusk > 0.34 ? 'until the dusk' : 'dusk, two heads', LEFT + 12, 176, 14, DIM);
 
   const value = Math.max(0, run.runed * 3 - run.spent + Math.round(run.goals.remaining * 4));
-  write(ctx, String(value), LEFT + 12, 244, 34, INK, 'bold');
+  write(ctx, 'score', LEFT + 12, 206, 14, DIM);
+  write(ctx, String(value), LEFT + 12, 232, 30, INK, 'bold');
+
+  if (!run.bite) return;
+
+  write(ctx, 'last bite', LEFT + 12, 252, 14, DIM);
+  write(ctx, `pillar ${run.bite.x + 1}, its head`, LEFT + 12, 268, 14, DUSK, 'bold');
 }
 
 // The run against the clock, along the top between the tally and the score.
@@ -93,17 +93,16 @@ function clock(ctx, run) {
   write(ctx, `time ${minutes}:${seconds}`, left + width - 92, 30, 14, INK);
 }
 
-// What the walker holds, and what each button does.
+// What the walker holds, and what each button does, tucked in beside the runebook so the field stays clear.
 function controls(ctx, walker) {
-  plate(ctx, 16, VIEW_H - 74, 392, 58, walker.carry ? HERO_COLOUR : DIM);
+  const left = RUNEBOOK_LEFT - 208;
+  plate(ctx, left, VIEW_H - 74, 200, 58, walker.carry ? HERO_COLOUR : DIM);
 
   const held = walker.carry ? HERO_COLOUR : INK;
-  const state = walker.carry
-    ? 'a block in hand: dig under it or lay it again'
-    : 'left click reads a glyph, SPACE forges a word';
+  const state = walker.carry ? 'block in hand: dig or lay it' : 'click reads a glyph';
 
-  write(ctx, state, 30, VIEW_H - 45, 16, held);
-  write(ctx, 'right click spirals a head · A / D step · keep the gate bare', 30, VIEW_H - 25, 14, DIM);
+  write(ctx, state, left + 12, VIEW_H - 45, 14, held);
+  write(ctx, 'right click spirals a head', left + 12, VIEW_H - 25, 13, DIM);
 }
 
 // The latest event, in a strip above the help.
@@ -114,8 +113,8 @@ function latestEvent(ctx, run) {
   ctx.globalAlpha = Math.min(1, run.lineT * 2);
   ctx.textAlign = 'center';
 
-  const width = 470;
-  const left = 430 - width / 2;
+  const width = 440;
+  const left = 400 - width / 2;
 
   ctx.fillStyle = CARD;
   ctx.fillRect(left, VIEW_H - 128, width, 34);
@@ -125,23 +124,13 @@ function latestEvent(ctx, run) {
 
   ctx.fillStyle = INK;
   ctx.font = `bold 16px ${FACE}`;
-  ctx.fillText(run.line, 430, VIEW_H - 105);
+  ctx.fillText(run.line, 400, VIEW_H - 105);
 
   ctx.restore();
 }
 
-// The dusk's last bite, stated under the score so the two always read together.
-function lastBite(ctx, run) {
-  if (!run.bite) return;
-
-  write(ctx, 'last bite', LEFT + 12, 284, 14, DIM);
-  write(ctx, `pillar ${run.bite.x + 1}, its head`, LEFT + 12, 304, 15, DUSK, 'bold');
-}
-
 export function drawHud(ctx, run) {
-  oneicles(ctx, run);
-  score(ctx, run);
-  lastBite(ctx, run);
+  status(ctx, run);
   clock(ctx, run);
   drawRunebook(ctx, run);
   controls(ctx, run.walker);

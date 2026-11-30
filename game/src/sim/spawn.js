@@ -8,6 +8,7 @@ import { createGoals } from '../goals.js';
 import { createWorld } from './worldgen.js';
 import { MODE_LOST, MODE_PAUSE, MODE_RUN, MODE_TITLE, MODE_WIN } from './modes.js';
 import { giveAtGate } from './gate.js';
+import { hash3 } from '../rng.js';
 
 // A glyph written on the hero's pillar always wears that pillar kind's pigment.
 const HERO_PIGMENT = { slate: 7, ash: 5, clay: 6 };
@@ -90,7 +91,7 @@ export function confirm(run, note) {
 
 // Put a fresh random glyph in a cell the world has already approved.
 export function scribbleGlyph(run, x, y) {
-  const glyph = Math.floor(Math.random() * 8);
+  const glyph = hash3(x, y, run.seed) % 8;
 
   run.world.set(x, y, GLYPH, glyph);
   run.sway = 0.07;

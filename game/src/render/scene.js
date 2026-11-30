@@ -22,15 +22,14 @@ export function createPaint(canvas) {
     // Everything is painted in the fixed stage's own pixels, whatever size the page gives the canvas.
     ctx.setTransform(game.scale || 1, 0, 0, game.scale || 1, 0, 0);
 
-    const camX = Math.round(game.camX ?? 0);
-    const lift = Math.round(game.pan ?? 0);
+    const camX = Math.round(game.pan ?? 0);
     const level = game.clockNight ?? 0;
 
     drawVault(ctx);
-    drawBackdrop(ctx, level, lift);
+    drawBackdrop(ctx, level, 0);
     light.bake(game.world, game.walker);
 
-    withStageOffset(camX, lift, () => {
+    withStageOffset(camX, 0, () => {
       drawCeiling(ctx, game.world);
       drawSpireTiles(ctx, game);
       drawGlyphBloom(ctx, game.world);
@@ -38,9 +37,9 @@ export function createPaint(canvas) {
       drawBite(ctx, game.bite);
     });
 
-    light.blit(ctx, TILE, -camX, lift);
+    light.blit(ctx, TILE, -camX, 0);
 
-    withStageOffset(camX, lift, () => {
+    withStageOffset(camX, 0, () => {
       drawWalkerSprite(ctx, game.walker);
       game.fx.draw(ctx);
     });

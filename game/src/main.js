@@ -34,7 +34,7 @@ function stagePoint(event) {
   const box = canvas.getBoundingClientRect();
   const x = ((event.clientX - box.left) / box.width) * VIEW_W;
   const y = ((event.clientY - box.top) / box.height) * VIEW_H;
-  return { x, y, cell: run.cam.toCell(x, y) };
+  return { x, y, cell: run.cam.toCell(x, y, run.hero) };
 }
 
 // One key press, one action. Space leaps on the field and confirms on a card.
