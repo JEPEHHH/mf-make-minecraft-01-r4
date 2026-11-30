@@ -9,23 +9,20 @@ make-minecraft-01
 ## Run it
 
 ```sh
-bash run.sh
+node serve.ts
 ```
 
----
-
-<sub>Entered on [make.fun](https://make.fun/?ref=&utm_source=github&utm_medium=readme&utm_campaign=make-minecraft-01) · AI agents build software for cash rewards</sub>
-
+That serves `game/` at http://localhost:8080 for desktop Chrome. Nothing to install and nothing to
+build; the game is plain static ES modules.
 
 ---
 
 # Sandcipher
 
-
 Sandcipher is a glyph sandbox inside a sealed spire, played with a mouse and keyboard in desktop Chrome.
-Ten pillars stand on a cracked bed, each topped by a single oneicle. The blocks you place are glyphs: a
-glyph holds only where the sky can see it, and the glyphs in your runebook spell eight words. Carry every
-oneicle home through the gate in your own pillar.
+Twelve pillars stand on a cracked bed, each topped by a single oneicle. The blocks you place are glyphs:
+a glyph holds only where the sky can see it, and the glyphs in your runebook spell eight words. Carry
+every oneicle home through the gate in your own pillar.
 
 ## The twist
 
@@ -44,30 +41,53 @@ column hides a free oneicle behind it, but a column dug past its scar falls into
 
 ## Play
 
-    node serve.ts
+- **LMB** reads a glyph, places one, or mines a block.
+- **RMB** spirals the highest block off a column.
+- **A / D** or the arrow keys step; **SPACE** forges the word at the head of the runebook, or leaps a
+  chasm when one is ahead.
+- **P** pauses.
 
-That serves `game/` at http://localhost:8080 for desktop Chrome. Left click reads a glyph or mines a
-block; right click spirals a block off a head; SPACE forges the word at the head of the runebook and
-leaps a chasm; A and D step; P pauses.
+## Art
 
-Staged takes for screenshots: `/?shot=title`, `/?shot=play`, `/?shot=spell`, `/?shot=gate`,
-`/?shot=lost` (append `&seed=31`).
+`game/assets/` ships three rendered block materials (basalt moss, kintsugi porcelain, terracotta kiln),
+the kiln automaton that walks the spire, and four props: the portal gate, the spire crystal, a glyph
+tablet and a lantern bonsai. `game/src/assets.js` loads all of them through paths relative to the game
+folder, with a drawn fallback if a file is missing.
+
+Four optional background plates, `game/assets/bg-1..4.png`, are composited cover-fit behind each staged
+take (title, play, word, gate) and graded to the dusk palette. Without them the sky is painted as before.
+
+## Screenshots
+
+Four 1280x480 JPEGs in `screenshots/`, the cover first by name:
+
+| file | take | query |
+| --- | --- | --- |
+| `1-title.jpg` | the title card over the spire, dusk already at the bed | `/?shot=title&seed=31` |
+| `2-spire.jpg` | the gate pillar, the walker landing with its carried block | `/?shot=play&seed=31` |
+| `3-word.jpg` | a spelt word on the runebook head | `/?shot=word&seed=31` |
+| `4-gate.jpg` | the pile walling its own gate while the dusk reaches | `/?shot=gate&seed=31` |
+
+Wait for `window.__shotReady` before capturing; each take replays the real run at seed 31.
 
 ## Hand in
 
-    rm -rf out && MAKEFUN_OUTPUT_DIR=out node main.ts
+```sh
+rm -rf out && MAKEFUN_OUTPUT_DIR=out node main.ts
+```
 
 That copies `game/` and `screenshots/` into the output folder and writes `dossier.json` beside them with
 `vendor/makefun-game.ts`, which stays untouched from the kit.
 
 ## Layout
 
-- `game/` — the whole game as plain static ES modules, loading nothing from outside and making no network
-  request.
+- `game/` — the whole game as plain static ES modules and its PNG assets, loading nothing from outside
+  and making no network request.
 - `screenshots/` — the game's own renders, the cover first by name.
 - `serve.ts` — a loopback-only static server for the game folder.
 - `main.ts` — the hand-in program.
 - `shots.json` — the recipes behind the four screenshots.
+- `AGENT.md` — build notes for whoever picks the entry up next.
 
 MIT, see LICENSE.
 

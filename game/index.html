@@ -5,233 +5,126 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sandcipher · the sealed spire</title>
 <style>
-  /* The shrine at night: seven shades, each named for what it is. */
   :root {
-    --darkest: #070503;
-    --soot: #0e0a07;
-    --stone: #1b140e;
-    --frame: #4c3824;
-    --brass: #c99552;
-    --bone: #ecd9b6;
-    --ash: #826b4e;
+    --night: #0b0814;
+    --ink: #f7e8cd;
+    --dim: #9d8b74;
+    --brass: #e8bb79;
+    --edge: #4a3a26;
   }
 
-  * {
-    box-sizing: border-box;
-  }
+  * { box-sizing: border-box; }
 
-  html {
+  html, body {
     height: 100%;
-    background: var(--darkest);
-  }
-
-  /* One centred column holding the lintel, the stage and the legend. */
-  body {
-    min-height: 100%;
     margin: 0;
-    overflow: hidden;
+    background: var(--night);
+  }
+
+  body {
     display: grid;
-    place-items: center;
-    color: var(--bone);
-    font-family: 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
-    -webkit-font-smoothing: antialiased;
-    background:
-      radial-gradient(ellipse at 50% 14%, rgba(126, 84, 42, 0.2), transparent 54%),
-      radial-gradient(ellipse at 50% 108%, #17100a 0%, var(--darkest) 64%);
-  }
-
-  /* A vignette settles over the shrine, never over the pointer. */
-  body::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: 20;
-    pointer-events: none;
-    background: radial-gradient(ellipse at 50% 45%, transparent 52%, rgba(0, 0, 0, 0.52) 100%);
-  }
-
-  .shrine {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-  }
-
-  /* A hairline rule on either side of the carved seal. */
-  .lintel {
-    display: flex;
-    align-items: center;
+    place-content: center;
     gap: 14px;
-    color: var(--ash);
-    font-size: 9px;
-    letter-spacing: 0.38em;
+    padding: 18px;
+    overflow: hidden;
+    color: var(--ink);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    background:
+      radial-gradient(ellipse at 50% 8%, rgba(120, 74, 60, 0.22), transparent 58%),
+      radial-gradient(ellipse at 50% 110%, #171022, var(--night) 70%);
+  }
+
+  .topline {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 20px;
+    font-size: 10px;
+    letter-spacing: 0.28em;
     text-transform: uppercase;
-    white-space: nowrap;
+    color: var(--dim);
   }
 
-  .lintel::before,
-  .lintel::after {
-    content: '';
-    width: 58px;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--frame));
-  }
-
-  .lintel::after {
-    transform: scaleX(-1);
-  }
-
-  .lintel em {
-    font-style: normal;
+  .topline b {
     color: var(--brass);
-    letter-spacing: 0.5em;
+    font-weight: 600;
+    letter-spacing: 0.34em;
   }
 
-  /* The stage: a stone face, a warm sweep from the top left, and four brass corner studs. */
-  #stage {
+  /* The stage keeps its 8:3 shape and never outgrows the window. */
+  .stage {
     position: relative;
-    line-height: 0;
-    padding: 8px;
-    border: 1px solid var(--frame);
-    outline: 1px solid rgba(0, 0, 0, 0.8);
+    padding: 7px;
+    border: 1px solid var(--edge);
+    background: #100b19;
     box-shadow:
-      inset 0 0 0 1px rgba(201, 149, 82, 0.1),
-      0 22px 70px rgba(0, 0, 0, 0.72);
-    background-repeat: no-repeat;
-    background-image:
-      radial-gradient(circle at 4px 4px, var(--brass) 0 1.5px, transparent 2px),
-      radial-gradient(circle at calc(100% - 4px) 4px, var(--brass) 0 1.5px, transparent 2px),
-      radial-gradient(circle at 4px calc(100% - 4px), var(--brass) 0 1.5px, transparent 2px),
-      radial-gradient(circle at calc(100% - 4px) calc(100% - 4px), var(--brass) 0 1.5px, transparent 2px),
-      linear-gradient(135deg, rgba(201, 149, 82, 0.16), transparent 34%),
-      linear-gradient(var(--stone), #100b07);
+      inset 0 0 0 1px rgba(232, 187, 121, 0.12),
+      0 26px 80px rgba(0, 0, 0, 0.7);
   }
 
-  /* A short window keeps the stage pinned to the tallest shape it can be without letterboxing. */
-  @media (max-height: 720px) {
-    .lintel {
-      display: none;
-    }
-
-    .shrine {
-      gap: 8px;
-    }
-  }
-
-  @media (max-height: 620px) {
-    .legend {
-      display: none;
-    }
-
-    .shrine {
-      gap: 0;
-    }
-  }
-
-  /* The field keeps its 3:2 shape and leaves room for the frame and the legend. */
   #view {
     display: block;
-    width: min(960px, calc(100vw - 64px), max(320px, calc((100vh - 40px) * 1.5)));
+    width: min(1280px, calc(100vw - 62px), calc((100vh - 122px) * 2.6667));
+    aspect-ratio: 8 / 3;
     height: auto;
-    aspect-ratio: 3 / 2;
-    background: var(--soot);
-    image-rendering: pixelated;
+    background: #15112e;
     cursor: crosshair;
     touch-action: none;
   }
 
-  #view.hidden {
-    cursor: default;
-  }
+  #view.idle { cursor: default; }
 
-  /* A dark veil covers the field until the first module runs. */
-  #loader {
-    position: absolute;
-    inset: 8px;
-    z-index: 4;
-    display: grid;
-    place-items: center;
-    background: radial-gradient(circle at 50% 45%, #19110b, var(--soot) 68%);
-  }
-
-  #loader span {
-    color: var(--brass);
-    font-size: 11px;
-    letter-spacing: 0.44em;
-    text-transform: uppercase;
-    animation: breathe 1.9s ease-in-out infinite;
-  }
-
-  #loader.gone {
-    display: none;
-  }
-
-  @keyframes breathe {
-    50% {
-      opacity: 0.42;
-    }
-  }
-
-  /* The control legend below the stage. */
   .legend {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 22px;
-    color: var(--ash);
+    justify-content: space-between;
+    gap: 14px;
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  .legend b { color: var(--brass); font-weight: 600; }
+
+  /* A dark veil until the first module has run. */
+  #loader {
+    position: absolute;
+    inset: 7px;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle at 50% 45%, #1a1226, #0d0916 70%);
+    color: var(--brass);
     font-size: 10px;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.42em;
     text-transform: uppercase;
   }
 
-  .legend span {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 7px;
-  }
+  #loader.gone { display: none; }
 
-  .legend b {
-    color: var(--brass);
-    font-weight: 400;
-    letter-spacing: 0.12em;
-  }
-
-  @media (max-width: 620px), (max-height: 500px) {
-    .lintel,
-    .legend {
-      display: none;
-    }
-
-    .shrine {
-      gap: 0;
-    }
+  @media (max-height: 620px) {
+    .topline, .legend { display: none; }
   }
 </style>
 </head>
 <body>
-<main class="shrine">
-  <div class="lintel" aria-hidden="true">
-    <span>the sealed spire</span>
-    <em>iii</em>
-  </div>
+<header class="topline">
+  <span><b>Sandcipher</b> · a voxel spire in dusk</span>
+  <span>one seed · no network</span>
+</header>
 
-  <section id="stage" aria-label="Sandcipher game stage">
-    <canvas id="view" width="960" height="640" role="img"
-      aria-label="Sandcipher: a glyph sandbox under a sealed spire. Read glyphs, carry oneicles home before the dusk takes every head."></canvas>
-    <div id="loader" role="status">
-      <span>opening the spire</span>
-    </div>
-  </section>
-
-  <footer class="legend" aria-hidden="true">
-    <span><b>LMB</b> read</span>
-    <span><b>RMB</b> spiral</span>
-    <span><b>A D</b> walk</span>
-    <span><b>SPACE</b> word</span>
-  </footer>
+<main class="stage" aria-label="Sandcipher game stage">
+  <canvas id="view" width="1280" height="480" role="img"
+    aria-label="Sandcipher: a wide block cross-section of twelve pillars under a violet dusk. Read glyphs, spiral crystals loose and carry them home before the dusk eats the heads."></canvas>
+  <div id="loader" role="status"><span>opening the spire</span></div>
 </main>
+
+<footer class="legend">
+  <span><b>LMB</b> read / build</span>
+  <span><b>RMB</b> spiral a summit</span>
+  <span><b>A D</b> walk</span>
+  <span><b>SPACE</b> word / leap</span>
+  <span><b>P</b> pause</span>
+</footer>
 
 <script type="module" src="./src/main.js"></script>
 </body>

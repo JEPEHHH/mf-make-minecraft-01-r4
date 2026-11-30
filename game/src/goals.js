@@ -1,77 +1,59 @@
-// The goal is ten oneicles home at the gate. The gate cell is the air directly above the hero's head, and
-// it may hold only air or a oneicle. A walker arrives empty-handed and pays for the column it just left
-// (or for the hero's own column on the first visit); a column already paid never pays twice.
-import { CEIL_ROW, COLS, ROWS, SHARD } from './config.js';
+// Twelve pillars owe one oneicle each. The gate stands in the air just above the hero's own head: it
+// pays only for a walker standing there empty-handed, with an empty book, and only while that cell is
+// clear. A block laid over your own head is the one door you can shut from the inside.
+
+import { BLANK, SHARD } from './config.js';
 
 export function createGoals(world, hero) {
-  const gate = { door: 0, by: hero };
-  const settled = new Array(COLS).fill(false);
-  let owed = COLS;
-
-  // The hero's own oneicle starts in the walker's hands, so that column counts as paid from the start.
-  settled[hero] = true;
-
-  // The highest pair of open cells under the ceiling in the hero's column, stepping over oneicles.
-  function findDoor() {
-    const x = gate.by;
-
-    for (let y = world.groundRow[x] - 1; y > CEIL_ROW; y--) {
-      if (world.at(x, y) === SHARD) continue;
-      if (world.at(x, y) === 0 && world.at(x, y - 1) === 0) return y;
-    }
-
-    return world.groundRow[x] - 1;
-  }
-
-  gate.door = findDoor();
+  const gate = { x: hero, door: world.standRow(hero) - 1 };
+  const settled = new Array(world.cols).fill(false);
+  let owed = world.active.length;
 
   function gateOpen() {
-    const kind = world.at(gate.by, gate.door);
-    return kind === 0 || kind === SHARD;
+    const cell = world.at(gate.x, gate.door);
+    return cell === BLANK || cell === SHARD;
   }
 
   return {
     gate,
+    total: world.active.length,
 
     get remaining() {
       return owed;
     },
 
-    total: COLS,
-
     gateOpen,
+    settled: (column) => settled[column] === true,
 
-    // Take the oneicle a walker carried in, when the door is clear and this column still owes one.
+    // Take the oneicle a walker carried in; a column pays once.
     pay(walker) {
-      const { x, y, carry } = walker;
-      const open = gateOpen();
-      const atGate = x === gate.by && y === gate.door && carry === false;
-      const heroOwed = settled[gate.by] === false;
-      const column = heroOwed ? gate.by : walker.from;
+      const home = walker.x === gate.x && walker.y === world.standRow(gate.x) && !walker.hold;
+      if (!home || !gateOpen()) return false;
 
-      // Kept so the gate can be poked from the console.
-      window.__pay = { open, here: atGate, left: owed, heroOwed, column, cam: 'v5' };
-
-      if (!open) return false;
-      if (column === undefined || column < 0 || column >= COLS) return false;
-      if (settled[column] === true && heroOwed === false) return false;
+      const column = walker.from ?? gate.x;
+      if (settled[column]) return false;
 
       settled[column] = true;
       owed -= 1;
-      walker.carry = false;
+      walker.hold = false;
       return true;
     },
 
-    paid: (column) => settled[column] === true,
-
     // A staged take opens with most of the spire already won.
     skip(count) {
-      owed = Math.max(0, owed - count);
+      let left = count;
+
+      for (let x = 0; x < world.cols && left > 0; x++) {
+        if (settled[x] || x === gate.x) continue;
+        settled[x] = true;
+        owed -= 1;
+        left -= 1;
+      }
     },
 
-    door: () => gate.door,
-    hero: () => gate.by,
-    within: (y) => y > CEIL_ROW && y < ROWS,
-    rows: ROWS,
+    // The gate moves with the hero's head whenever the head itself moves.
+    refresh() {
+      gate.door = world.standRow(gate.x) - 1;
+    },
   };
 }

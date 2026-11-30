@@ -1,157 +1,146 @@
-// The tuning sheet of the spire. Grid measurements, pigments, the eight words, the clocks, and the recipes
-// for the staged takes all sit here, so the simulation, the painter and the screenshot stager agree on
-// every number.
+// Every number the spire obeys lives here: the grid, the pigments, the eight words, the clocks, and the
+// recipes behind the staged takes. The simulation, the painter and the screenshot stager all read this
+// sheet, so the world and its picture can never disagree.
 
-// --- the grid --------------------------------------------------------------------------------------
-export const TILE = 30;
-export const COLS = 10;
-export const ROWS = 33;
+// --- the frame -------------------------------------------------------------------------------------
+export const STAGE = { w: 1280, h: 480 };
+export const TILE = 40;
+export const COLS = 24;
+export const ROWS = 12;
 
-// The stage is thirty-two tiles wide and twenty tall.
-export const VIEW_W = TILE * 32;
-export const VIEW_H = TILE * 20;
+export const WORLD_W = COLS * TILE;
+export const WORLD_H = ROWS * TILE;
+export const WORLD_X = (STAGE.w - WORLD_W) / 2;
+export const WORLD_Y = (STAGE.h - WORLD_H) / 2;
 
-// One simulation step, in seconds.
 export const STEP = 1 / 60;
 
-// The cracked bed is two rows deep; the ceiling slab hangs one row under the top.
-export const FLOOR_ROWS = 2;
-export const CEIL_ROW = 1;
-
-// Layout arithmetic from older stages still expects these.
-export const GUTTER = 45;
-export const MARGIN = 20;
-export const STEP_SECONDS = 0.075;
-
-// Settles every staged take lands on the ground on, so two renders of one commit are the same bytes.
-export const SETTLE_FRAMES = 18;
+// Rows 1 and up are sky the player may build in; row 0 is the ceiling line, row 11 the cracked bed.
+export const SKY_ROW = 0;
+export const BED_ROW = ROWS - 1;
 
 // --- what a cell can hold --------------------------------------------------------------------------
 export const BLANK = 0;
-export const BEDROCK = 1;
+export const STONE = 1;
 export const GLYPH = 2;
 export const SHARD = 3;
+export const BEDROCK = 4;
 
-export const KIND_LABEL = { [BEDROCK]: 'cracked floor', slate: 'slate', ash: 'ash', clay: 'clay' };
+// A oneicle sits on every other pillar; twelve pillars owe one each.
+export const ONEICLES = Math.ceil(COLS / 2);
 
-// --- pigments --------------------------------------------------------------------------------------
-// One pair per glyph: the face colour, then the ink cut into it.
+// --- the palette -----------------------------------------------------------------------------------
+// Warm ochre and clay under a violet dusk: near-Minecraft blockiness, nothing of its green-and-blue skin.
+export const STONE_KINDS = {
+  slate: { face: '#3a465e', lid: '#7d94b4', seam: '#1b2230', fleck: '#4d5f7d', moss: '#6fae9c' },
+  sand: { face: '#ab855c', lid: '#eccb9c', seam: '#4c3624', fleck: '#8d6a44', moss: '#a8c69a' },
+  clay: { face: '#93503f', lid: '#dd8f70', seam: '#3f211a', fleck: '#723b2d', moss: '#c08f74' },
+};
+
+export const KIND_NAMES = ['slate', 'sand', 'clay'];
+export const BEDROCK_TINT = '#2b2333';
+
+// One pigment pair per glyph: the face of the tile, then the ink cut into it.
 export const GLYPH_PALETTE = [
-  { tint: '#c8563c', ink: '#ffe6cf' },
-  { tint: '#d4a13a', ink: '#2a1d0b' },
-  { tint: '#4fa5a2', ink: '#0b2323' },
-  { tint: '#9c6bd4', ink: '#f0e5ff' },
-  { tint: '#6cb257', ink: '#10240d' },
-  { tint: '#e0dcc8', ink: '#26211a' },
-  { tint: '#e07b3f', ink: '#2b1408' },
-  { tint: '#7d8fa8', ink: '#0e1620' },
+  { tint: '#e0603f', ink: '#ffe9d2' },
+  { tint: '#e0ac3c', ink: '#2a1d0b' },
+  { tint: '#47aba4', ink: '#082221' },
+  { tint: '#9a6cd6', ink: '#f4e9ff' },
+  { tint: '#7fbe5b', ink: '#10240d' },
+  { tint: '#e8e1c9', ink: '#26211a' },
+  { tint: '#e5884a', ink: '#2b1408' },
+  { tint: '#7f93ad', ink: '#0e1620' },
 ];
 
-export const PILLAR_TINT = '#8a7355';
-export const PLAYER_GREEN = '#d8e36a';
+export const CRYSTAL = {
+  body: '#9fe8ef',
+  light: '#d9fbff',
+  mid: '#62c6d8',
+  deep: '#2f8ba3',
+  glint: '#ffffff',
+  halo: 'rgba(150, 240, 255, 0.34)',
+};
 
-// The spire's four lit glyphs keep a colour of their own; a runebook column reads them left to right.
-export const RUNE_INK = ['#ff6f91', '#ffd166', '#57e0d0', '#c79bff'];
+export const SUN = '#ffd7a3';
+export const EMBER = ['#ffbf6e', '#ff8a6a', '#ffe1a8'];
+export const DUSK_RED = '#ff5d64';
+export const DUSK_PALE = '#ffb09a';
+export const GATE_GOLD = '#ffce78';
 
-// The dusk's own colour, used for the bite, the shoulder glow and the bloom it leaves on a head.
-export const BLOOM = '#ff4f5e';
-export const BLOOM_PALE = '#ffb0a0';
+export const HUD = {
+  ink: '#f7e8cd',
+  dim: '#b6a184',
+  brass: '#e8bb79',
+  danger: '#ff7069',
+  panel: 'rgba(14, 10, 22, 0.82)',
+  edge: 'rgba(232, 187, 121, 0.62)',
+  trough: '#2a2032',
+  unlit: 'rgba(247, 232, 205, 0.2)',
+  font: '"Segoe UI", "Helvetica Neue", Arial, sans-serif',
+  mono: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace',
+  title: 'Georgia, "Times New Roman", serif',
+};
+
+export const PLAYER = {
+  cloak: '#47b3a4',
+  cloakDark: '#1e5c56',
+  hood: '#2b6d66',
+  trim: '#e8bb79',
+  face: '#f6e4c6',
+  eye: '#141a24',
+  lamp: '#ffd98a',
+  pack: '#8d5a2f',
+};
 
 // --- words -----------------------------------------------------------------------------------------
-// Each word names the spelling it needs, the spare glyphs it burns, and one line of help.
+// Four glyphs spell one word. The column empties when a word is fired.
 export const WORDS = [
-  { id: 'breach', label: 'Breach', spell: '1010', cost: 2, blurb: 'punches the wall beside you open' },
-  { id: 'mend', label: 'Mend', spell: '2121', cost: 1, blurb: 'lifts the pile back out of your own gate' },
-  { id: 'lift', label: 'Lift', spell: '3232', cost: 3, blurb: 'hurls the walker three blocks up the shaft' },
-  { id: 'pierce', label: 'Pierce', spell: '4343', cost: 0, blurb: 'drills a line three blocks down' },
-  { id: 'plank', label: 'Plank', spell: '5454', cost: 1, blurb: 'sets a plank under you, and you carry it' },
-  { id: 'purge', label: 'Purge', spell: '6565', cost: 4, blurb: 'hurls the walker back to its own pillar' },
-  { id: 'blaze', label: 'Blaze', spell: '7676', cost: 3, blurb: 'melts the whole pillar to a chasm' },
-  { id: 'quench', label: 'Quench', spell: '0101', cost: 2, blurb: 'solidifies the chasm under you' },
+  { id: 'breach', name: 'BREACH', spell: '1010', cost: 2, hint: 'breaks the head beside you' },
+  { id: 'mend', name: 'MEND', spell: '2121', cost: 1, hint: 'lifts your gate out of its pile' },
+  { id: 'lift', name: 'LIFT', spell: '3232', cost: 3, hint: 'climbs three blocks' },
+  { id: 'pierce', name: 'PIERCE', spell: '4343', cost: 0, hint: 'drills four blocks down' },
+  { id: 'plank', name: 'PLANK', spell: '5454', cost: 1, hint: 'sets a block underfoot and holds it' },
+  { id: 'purge', name: 'PURGE', spell: '6565', cost: 4, hint: 'hurls you back to your pillar' },
+  { id: 'blaze', name: 'BLAZE', spell: '7676', cost: 3, hint: 'drops your column into the void' },
+  { id: 'quench', name: 'QUENCH', spell: '0101', cost: 2, hint: 'seals the void underfoot' },
 ];
 
 // --- clocks and allowances -------------------------------------------------------------------------
-export const SPELL_WINDOW = 78; // ticks a glyph could sit in the column before it would leave
-export const RUNE_TIME = 10;
+export const DUSK_EVERY = 13; // seconds from one dusk to the next
+export const DUSK_WARN = 3.6; // the last seconds before a bite, when the arms reach
 export const CARRIED_TIME = 14;
-export const CHASM_HP = 4;
-export const GLYPHS_PER_TURN = 4;
+export const RUNE_LIFE = 10;
 export const MAX_RUNES = 7;
-
-export const DAY_SECONDS = 62;
-export const DUSK_SECONDS = 3.4;
-export const GRIND_EVERY = 2;
-export const SLY_EVERY = 3;
+export const SPELL_WINDOW = 78;
+export const CHASM_MARK = 3;
+export const GRIND_LIMIT = 9;
+export const GRAVE_DEPTH = 2; // bites through this much of the body scar the column
 export const SCAR_GRACE = 2;
 
 // --- the walker ------------------------------------------------------------------------------------
-export const WALK_SPEED = 3.4;
-export const SWING_TIME = 0.24;
-export const GRAVITY = 34;
-export const FALL_LETHAL = 9;
-export const JUMP = 11.2;
+export const GRAVITY = 30;
+export const FALL_LETHAL = 5;
+export const LEAP_SECONDS = 0.26;
+export const WALK_ANIM = 0.16;
 
-// A dusk leaves a pillar at its foot plus two supports.
-export const GRAVE_TURNS = 3;
-// How many bites a pillar takes before the scar runs through it.
-export const GRIND_LIMIT = 9;
+export const LAMP_REACH = 3;
+export const LIGHT_DEPTH = 0.085;
 
-export const POCKET_DEPTH = 3;
-export const POCKET_MIN = 8;
-export const POCKET_MAX = 25;
-
-export const LIGHT_LAMP = 7;
-export const LIGHT_CAP = 8;
-
-export const HERO_COLOUR = '#ffcf7a';
-export const BEST_KEY = 'sandcipher.best';
-
-// --- staged takes ----------------------------------------------------------------------------------
-// A take names a seed, the hero pillar, the cells to dig or build, the glyphs already written, and
-// either a line of narration or the reason the walker is already out.
+// --- staging ---------------------------------------------------------------------------------------
+// A staged take replays the real run: seed, hero, glyphs, digs, placements, then lets the walker settle.
+// Coordinates are column:row in the new grid. They are rewritten once the first render shows the frame.
 export const TAKES = {
   title: { seed: 31 },
-
   play: {
-    seed: 31,
-    hero: 4,
-    digs: '6:19,6:20,6:21,6:22,5:26,5:22,4:26,4:25',
-    places: '4:27,4:26',
-    runes: '0121',
-    carry: true,
-    facing: -1,
-    swing: true,
-    bite: 3,
-    sprigs: '6:17,6:18,5:16,5:17,9:18,9:19,2:16,8:17,3:17,1:17',
-    line: 'a block over your own gate: it is shut, the dusk is already on pillar 4',
+    seed: 31, hero: 7, won: 7, runes: '0121', carry: true, facing: -1, dusk: 2.1,
+    line: 'the summit turns: read its cap, then carry the oneicle home',
   },
-
-  spell: {
-    seed: 31,
-    hero: 3,
-    digs: '4:17,4:18,4:19,4:20,4:21,4:22,2:17,2:18,2:19,2:20,2:21,2:22',
-    places: '3:22,3:21,3:20,3:19',
-    runes: '2043',
-    swing: true,
-    eyes: '3:19',
-    sprigs: '5:16,5:17,6:17,1:16,7:18',
-    line: 'four glyphs read: the next click drills three blocks down',
+  word: {
+    seed: 31, hero: 11, won: 7, runes: '524343', dusk: 4.4,
+    line: 'PIERCE is on the head: SPACE drills four blocks down',
   },
-
   gate: {
-    seed: 31,
-    hero: 5,
-    digs: '5:17,5:18,5:19,5:20,5:21,6:16,6:17,6:18,6:19,6:20',
-    places: '5:23,5:22,6:22',
-    runes: '0121',
-    carry: true,
-    facing: 1,
-    bite: 8,
-    sprigs: '4:18,4:19,8:17,8:18',
-    line: 'the gate is shut under your own hand: no oneicle can come home',
+    seed: 31, hero: 13, won: 7, runes: '0121', carry: true, facing: -1, dusk: 1.2, shut: true,
+    line: 'a glyph over your own gate: it is shut, and the dusk is close',
   },
-
-  lost: { seed: 31, hero: 3, lost: 'fell down the shaft', runes: '1526' },
-
-  win: { seed: 31, hero: 5, digs: '5:19,5:20,5:21,5:22,5:23', places: '5:26,5:25,5:24', runes: '1010' },
 };

@@ -1,123 +1,141 @@
-// Entry point. It takes the canvas, turns pointer and key events into a tiny action record, advances the
-// run in fixed 1/60 s steps, and paints the result. Opening the page with `?shot=` replays a staged take,
-// paints two frames, then signals the screenshot runner through `window.__shotReady`.
-import { STEP, TAKES, VIEW_H, VIEW_W } from './config.js';
-import { createRun } from './sim/loop.js';
-import { MODE_LOST, MODE_PAUSE, MODE_RUN, MODE_TITLE, MODE_WIN } from './sim/modes.js';
-import { createPaint } from './render/scene.js';
-import { drawHud } from './hud.js';
-import { drawCard, stageShot, titleShot } from './sim/cards.js';
-import { openAudio, quietAudio } from './audio.js';
+// Boot. It owns the canvas, turns pointers and keys into run actions, advances the run in fixed steps,
+// and paints. `?shot=title|play|word|gate` replays a staged take, paints two frames and raises
+// window.__shotReady for the screenshot runner.
 
-// No frame may simulate more than a quarter second of catch-up.
+import { STAGE, STEP, TILE, TAKES, WORLD_X, WORLD_Y } from './config.js';
+import { createRun } from './run.js';
+import { MODE } from './modes.js';
+import { createPainter } from './paint/scene.js';
+import { stageCover, stageTake } from './shots.js';
+import { openAudio, quietAudio } from './audio.js';
+import { loadAssets } from './assets.js';
+
 const MAX_FRAME = 0.25;
 
 const canvas = document.getElementById('view');
 const params = new URLSearchParams(window.location.search);
 const shotName = params.get('shot');
 
+// A fixed seed unless the URL names one, so two renders of one commit are the same picture.
 const seedParam = Number.parseInt(params.get('seed') ?? '', 10);
-const seed = Number.isInteger(seedParam) ? seedParam >>> 0 : Math.floor(Math.random() * 4294967296);
+const seed = Number.isInteger(seedParam) ? seedParam >>> 0 : 31;
 
 const run = createRun(seed);
+const art = await loadAssets();
+const paint = createPainter(canvas, art);
+const held = new Set();
 
-// Debug handles, shared with the screenshot runner.
-window.__r = run;
-window.__ready = false;
+window.__run = run;
+window.__shotReady = false;
 
-const paint = createPaint(canvas);
-const heldKeys = new Set();
-const pendingClick = { button: 0, cell: null };
-
-// A pointer event in stage pixels, plus the cell under it.
-function stagePoint(event) {
+// A pointer in stage pixels, and the cell under it.
+function cellAt(event) {
   const box = canvas.getBoundingClientRect();
-  const x = ((event.clientX - box.left) / box.width) * VIEW_W;
-  const y = ((event.clientY - box.top) / box.height) * VIEW_H;
-  return { x, y, cell: run.cam.toCell(x, y) };
+  const x = ((event.clientX - box.left) / box.width) * STAGE.w;
+  const y = ((event.clientY - box.top) / box.height) * STAGE.h;
+
+  return {
+    px: x,
+    py: y,
+    cell: {
+      x: Math.floor((x - WORLD_X) / TILE),
+      y: Math.floor((y - WORLD_Y) / TILE),
+    },
+  };
 }
 
-// One key press, one action. Space leaps on the field and confirms on a card.
-function actOn(code) {
-  switch (code) {
+function onKey(event) {
+  if (event.code === 'Space' || event.code.startsWith('Arrow')) event.preventDefault();
+  if (event.repeat) return;
+
+  openAudio();
+
+  switch (event.code) {
     case 'KeyA':
     case 'ArrowLeft':
       run.walk(-1);
-      return;
+      break;
 
     case 'KeyD':
     case 'ArrowRight':
       run.walk(1);
-      return;
+      break;
 
     case 'Space':
-      if (run.mode === MODE_RUN) run.jump();
+      if (run.mode === MODE.run) run.jump();
       else run.confirm();
-      return;
+      break;
 
     case 'KeyP':
-      run.input({ pause: true });
-      return;
+      if (run.mode === MODE.run) run.mode = MODE.pause;
+      else if (run.mode === MODE.pause) run.mode = MODE.run;
+      break;
 
     default:
-      return;
+      break;
   }
 }
 
-function bindInput() {
-  window.addEventListener('keydown', (event) => {
-    if (event.code === 'Space' || event.code.startsWith('Arrow')) event.preventDefault();
+function onPointerDown(event) {
+  openAudio();
 
-    heldKeys.add(event.code);
-    openAudio();
+  const { cell } = cellAt(event);
+  run.setAim(cell);
 
-    if (!event.repeat) actOn(event.code);
-  });
+  if (run.mode !== MODE.run) {
+    run.confirm();
+    return;
+  }
 
-  window.addEventListener('keyup', (event) => heldKeys.delete(event.code));
-
-  window.addEventListener('pointerdown', (event) => {
-    openAudio();
-
-    const at = stagePoint(event);
-    run.setAim(at.cell);
-
-    // The button becomes an action number: 1 to read or build, 2 to spiral.
-    if (event.button === 0 || event.button === 2) {
-      pendingClick.button = event.button === 0 ? 1 : 2;
-      pendingClick.cell = at.cell;
-    }
-  });
-
-  window.addEventListener('pointermove', (event) => run.setAim(stagePoint(event).cell));
-  window.addEventListener('contextmenu', (event) => event.preventDefault());
+  if (event.button === 0) run.attack(cell);
+  if (event.button === 2) run.spiral(cell);
 }
 
-// Read and clear the pending click, so one press becomes one action.
-function takeClick() {
-  const action = { click: pendingClick.button, cell: pendingClick.cell };
-  pendingClick.button = 0;
-  return action;
+function onPointerMove(event) {
+  run.setAim(cellAt(event).cell);
 }
 
 function paintFrame() {
   paint.drawFrame(run);
-
-  if (run.mode === MODE_RUN) drawHud(paint.ctx, run);
-  else drawCard(paint.ctx, run);
-
-  window.__ready = !shotName;
 }
 
-// Stage a take from shots.json: the run performs the recipe and the stage paints its real frame.
+function bindInput() {
+  window.addEventListener('keydown', onKey);
+  canvas.addEventListener('pointerdown', onPointerDown);
+  canvas.addEventListener('pointermove', onPointerMove);
+  canvas.addEventListener('pointerleave', () => run.setAim(null));
+  canvas.addEventListener('contextmenu', (event) => event.preventDefault());
+  window.addEventListener('keyup', (event) => held.delete(event.code));
+}
+
+function startLoop() {
+  let previous = performance.now();
+  let accumulator = 0;
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+
+    accumulator += Math.min((now - previous) / 1000, MAX_FRAME);
+    previous = now;
+
+    while (accumulator >= STEP) {
+      run.step(STEP);
+      accumulator -= STEP;
+    }
+
+    paintFrame();
+  }
+
+  requestAnimationFrame(frame);
+}
+
+// A staged take: replay the recipe, then paint exactly two real frames and tell the runner.
 function playShot(name) {
   quietAudio(true);
+  run.stage = name;
 
-  if (name === 'title') titleShot(run, TAKES.title.seed);
-  else stageShot(run, TAKES[name] ?? TAKES.play);
-
-  const head = run.world.topRow[run.hero];
-  run.setAim({ x: run.hero, y: Math.max(3, head - 2) });
+  if (name === 'title') stageCover(run, TAKES.title.seed);
+  else stageTake(run, TAKES[name] ?? TAKES.play);
 
   let painted = 0;
 
@@ -132,36 +150,8 @@ function playShot(name) {
   requestAnimationFrame(paintTwo);
 }
 
-// The live loop: catch up in whole fixed steps, never more than a quarter second at a time.
-function startLoop() {
-  run.readBest();
-
-  let previous = performance.now();
-  let accumulator = 0;
-
-  function frame(now) {
-    requestAnimationFrame(frame);
-
-    accumulator += Math.min((now - previous) / 1000, MAX_FRAME);
-    previous = now;
-
-    run.input(takeClick());
-    while (accumulator >= STEP) {
-      run.step(STEP);
-      accumulator -= STEP;
-    }
-
-    // A block held while standing still does not run out of time.
-    if (run.walker.carry && run.walker.ground) run.carryClock = Math.max(run.carryClock, 0.1);
-
-    paintFrame();
-  }
-
-  requestAnimationFrame(frame);
-}
-
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && run.mode === MODE_RUN) run.mode = MODE_PAUSE;
+  if (document.hidden && run.mode === MODE.run) run.mode = MODE.pause;
 });
 
 const loader = document.getElementById('loader');
@@ -172,8 +162,9 @@ bindInput();
 if (shotName) {
   playShot(shotName);
 } else {
+  run.stage = 'play';
   run.toTitle(seed);
   startLoop();
 }
 
-export { run, MODE_TITLE, MODE_WIN, MODE_LOST };
+export { run, canvas };
